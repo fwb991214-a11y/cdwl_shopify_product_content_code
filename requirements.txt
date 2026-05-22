@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+pandas
+openpyxl
+python-multipart
+requests
+python-dotenv
+jinja2

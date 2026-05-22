@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shopify 商品描述 HTML 生成器</title>
+    <link rel="stylesheet" href="/static/site.css" />
+  </head>
+  <body>
+    <h1>Shopify 商品描述 HTML 生成器</h1>
+    <p class="hint">支持上传本地表格（.xlsx/.xls/.csv）或读取飞书电子表格，输出可直接粘贴到 Shopify 商品描述的 HTML。</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>上传本地表格</h2>
+        <form id="uploadForm">
+          <label>选择文件</label>
+          <input name="file" type="file" accept=".xlsx,.xls,.csv" required />
+          <div class="row" style="margin-top: 12px;">
+            <button type="submit">生成 HTML</button>
+            <button type="button" class="secondary" id="clear1">清空输出</button>
+          </div>
+          <div class="err" id="err1"></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>读取飞书表格（Sheets）</h2>
+        <form id="feishuForm">
+          <label>飞书表格链接</label>
+          <input name="feishu_url" placeholder="粘贴飞书电子表格链接（/sheets/xxxx）" required />
+
+          <label>Range（范围）</label>
+          <input name="value_range" value="{{ default_range }}" />
+          <p class="hint">飞书应用凭证从项目的 <code>.env</code> 读取（<code>FEISHU_APP_ID</code>/<code>FEISHU_APP_SECRET</code>）。</p>
+
+          <div class="row" style="margin-top: 12px;">
+            <button type="submit">生成 HTML</button>
+            <button type="button" class="secondary" id="clear2">清空输出</button>
+          </div>
+          <div class="err" id="err2"></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 16px;">
+      <h2>输出 HTML</h2>
+      <p class="hint">直接复制粘贴到 Shopify 商品描述（支持 HTML）。</p>
+      <textarea id="out" spellcheck="false"></textarea>
+      <div class="row" style="margin-top: 12px;">
+        <button type="button" id="copy">复制到剪贴板</button>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </div>
+
+    <script>
+      const out = document.getElementById("out");
+      const err1 = document.getElementById("err1");
+      const err2 = document.getElementById("err2");
+      const statusEl = document.getElementById("status");
+      let statusTimer = null;
+
+      function setStatus(type, msg, ms = 1800) {
+        clearTimeout(statusTimer);
+        statusEl.className = "status" + (type ? ` status--${type}` : "");
+        statusEl.textContent = msg || "";
+        if (msg && ms > 0) {
+          statusTimer = setTimeout(() => {
+            statusEl.className = "status";
+            statusEl.textContent = "";
+          }, ms);
+        }
+      }
+
+      async function withLoading(btn, loadingText, fn) {
+        const oldText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = loadingText;
+        try {
+          return await fn();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+      }
+
+      document.getElementById("clear1").onclick = () => { err1.textContent = ""; out.value = ""; };
+      document.getElementById("clear2").onclick = () => { err2.textContent = ""; out.value = ""; };
+      document.getElementById("copy").onclick = async (e) => {
+        const btn = e.currentTarget;
+        const text = out.value || "";
+        if (!text.trim()) {
+          setStatus("warn", "当前没有可复制的内容");
+          return;
+        }
+        await withLoading(btn, "复制中...", async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setStatus("success", "已复制到剪贴板");
+          } catch (err) {
+            setStatus("error", "复制失败：浏览器未授权剪贴板权限");
+          }
+        });
+      };
+
+      document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        err1.textContent = "";
+        setStatus("", "");
+        const btn = e.target.querySelector('button[type="submit"]');
+        await withLoading(btn, "生成中...", async () => {
+          const fd = new FormData(e.target);
+          const res = await fetch("/api/html/from-upload", { method: "POST", body: fd });
+          const text = await res.text();
+          if (!res.ok) { err1.textContent = text; setStatus("error", "生成失败，请查看错误信息"); return; }
+          out.value = text;
+          setStatus("success", "已生成 HTML（可直接复制粘贴）");
+        });
+      });
+
+      document.getElementById("feishuForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        err2.textContent = "";
+        setStatus("", "");
+        const btn = e.target.querySelector('button[type="submit"]');
+        await withLoading(btn, "生成中...", async () => {
+          const fd = new FormData(e.target);
+          const res = await fetch("/api/html/from-feishu-link", { method: "POST", body: fd });
+          const text = await res.text();
+          if (!res.ok) {
+            try {
+              const j = JSON.parse(text);
+              err2.textContent = j.detail || text;
+            } catch {
+              err2.textContent = text;
+            }
+            setStatus("error", "生成失败，请查看错误信息");
+            return;
+          }
+          out.value = text;
+          setStatus("success", "已生成 HTML（可直接复制粘贴）");
+        });
+      });
+    </script>
+  </body>
+</html>

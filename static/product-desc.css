@@ -1,0 +1,113 @@
+.product-desc {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans", "Microsoft YaHei", sans-serif;
+  line-height: 1.6;
+}
+
+.product-desc section {
+  margin: 28px 0;
+}
+
+.product-desc h2 {
+  margin: 0 0 14px;
+  line-height: 1.25;
+  font-size: 20px;
+}
+
+.product-desc h3 {
+  margin: 14px 0 10px;
+  line-height: 1.3;
+  font-size: 16px;
+}
+
+.product-desc p {
+  margin: 10px 0;
+}
+
+.pd-body {
+  display: block;
+}
+
+.pd-item {
+  margin-top: 14px;
+}
+
+.pd-media,
+.video-wrap {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.pd-img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.pd-iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.feature-item {
+  margin-top: 14px;
+}
+
+.feature-line {
+  margin: 10px 0;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 0.35em;
+}
+
+.feature-bullet,
+.feature-title,
+.feature-text {
+  display: inline;
+  margin: 0;
+}
+
+.feature-bullet {
+  flex: 0 0 auto;
+}
+
+.feature-title {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+.feature-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 400;
+}
+
+.feature-sub {
+  margin: 10px 0 0;
+}
+
+.pd-faq .faq-q {
+  font-weight: 700;
+  margin: 10px 0 6px;
+  position: relative;
+  padding-left: 1.2em; /* 给圆点留位置 */
+}
+
+.pd-faq .faq-a {
+  font-weight: 400;
+  margin: 0 0 12px 1.2em; /* 与问题文本左对齐 */
+}
+
+.pd-faq .faq-q::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.pd-faq .faq-a::before {
+  content: "\00a0\00a0"; /* 答案前空两个字符 */
+}
