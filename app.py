@@ -520,14 +520,16 @@ def rows_to_html(rows: List[RowData]) -> str:
         rendered_sections += 1
         out.append('<section class="pd-faq">')
         out.append("<h2>FAQ</h2>")
+        out.append("<br/>")
         out.append('<div class="pd-body">')
         out.append('<div class="pd-item">')
         out.append("<ul>")
         for q, a in faq_items:
-            # 纯 HTML：li 自带圆点；问用 strong；答用 &nbsp; 做两个字符缩进
+            # 纯 HTML：li 自带圆点；问题用 h3 + br；答用 &nbsp; 做两个字符缩进
             out.append("<li>")
             if q:
-                out.append(f"<strong>{_escape_html(q)}</strong>")
+                out.append(f"<h3>{_escape_html(q)}</h3>")
+                out.append("<br/>")
             if a:
                 out.append(f"<p>&nbsp;&nbsp;{_escape_html(a)}</p>")
             out.append("</li>")
@@ -554,6 +556,7 @@ def rows_to_html(rows: List[RowData]) -> str:
         section_class = "pd-features" if is_feature else f"pd-{_escape_html(st_slug)}"
         out.append(f'<section class="{section_class}">')
         out.append(f"<h2>{_escape_html(st)}</h2>")
+        out.append("<br/>")
 
         # “条目比较多”：这里定义为 >=2 条有内容的记录
         use_article = is_feature and sum(
@@ -592,6 +595,7 @@ def rows_to_html(rows: List[RowData]) -> str:
                 out.append('<div class="pd-item">')
                 if r.title:
                     out.append(f"<h3>{_escape_html(r.title)}</h3>")
+                    out.append("<br/>")
                 if r.text:
                     out.append(_render_text(r.text))
 
